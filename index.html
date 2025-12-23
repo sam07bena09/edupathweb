@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPath AI | Enterprise Edition</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: '#2563eb',
+                        brandDark: '#1e3a8a',
+                        success: '#16a34a',
+                        gold: '#f59e0b',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        body { font-family: 'Outfit', sans-serif; background-color: #f8fafc; overflow-x: hidden; }
+
+        /* Estilos Traductor */
+        #google_translate_element { margin-left: 10px; }
+        .goog-te-gadget-simple { background-color: #f1f5f9 !important; border: 1px solid #e2e8f0 !important; padding: 6px 12px !important; border-radius: 99px !important; }
+        .goog-te-gadget-icon { display: none !important; }
+        body { top: 0 !important; } .skiptranslate iframe { display: none !important; }
+
+        /* UI Premium */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px -10px rgba(0,0,0,0.08);
+        }
+        
+        .input-modern {
+            width: 100%; padding: 14px 18px; border-radius: 12px;
+            background: #f8fafc; border: 2px solid #e2e8f0;
+            outline: none; transition: 0.3s; font-size: 15px; color: #334155;
+        }
+        .input-modern:focus { border-color: #2563eb; background: #fff; box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); }
+
+        .btn { width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; color: white; cursor: pointer; border: none; transition: 0.2s; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn:active { transform: scale(0.98); }
+        .btn-brand { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); }
+        .btn-gold { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; }
+        
+        .view-section { display: none; opacity: 0; transition: opacity 0.3s ease; }
+        .view-section.active { display: block; opacity: 1; }
+
+        /* Progress Bar for Limit */
+        .progress-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #10b981; transition: width 0.5s ease; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+    <div id="toast-box" class="fixed top-24 right-5 z-[100] flex flex-col gap-3"></div>
+
+    <nav class="bg-white/90 backdrop-blur-md border-b sticky top-0 z-50 h-20 flex items-center px-6 justify-between">
+        <div class="flex items-center gap-3 cursor-pointer group" onclick="app.nav('landing')">
+            <div class="bg-brand text-white w-10 h-10 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition">
+                <i class="fas fa-graduation-cap text-xl"></i>
+            </div>
+            <span class="font-extrabold text-2xl text-brandDark tracking-tight hidden sm:block">EduPath<span class="text-brand">.Pro</span></span>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <div id="google_translate_element"></div>
+            <div id="user-menu" class="hidden flex items-center gap-3 border-l pl-4">
+                <div class="text-right hidden sm:block">
+                    <div id="nav-user-name" class="font-bold text-sm text-gray-800">Usuario</div>
+                    <div id="nav-user-role" class="text-[10px] uppercase font-bold text-gray-400">Rol</div>
+                </div>
+                <button onclick="app.logout()" class="w-9 h-9 rounded-full bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition flex items-center justify-center">
+                    <i class="fas fa-power-off text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-8 overflow-y-auto custom-scrollbar">
+
+        <section id="view-landing" class="view-section active max-w-5xl mx-auto mt-10 text-center">
+            <span class="bg-blue-50 text-brand text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-widest border border-blue-100">
+                v11.0 Enterprise
+            </span>
+            <h1 class="text-6xl font-extrabold text-slate-900 mt-6 mb-6">Plataforma Educativa Integral</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto mt-12">
+                <div onclick="app.nav('auth-center')" class="glass-card p-10 hover:border-brand cursor-pointer transition transform hover:-translate-y-2 group text-left">
+                    <div class="w-14 h-14 bg-brand text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-blue-500/30">
+                        <i class="fas fa-school text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Soy Colegio</h2>
+                    <p class="text-gray-500 mt-2 text-sm">Gestiona cupos, docentes y notas.</p>
+                </div>
+
+                <div onclick="app.nav('auth-student')" class="glass-card p-10 hover:border-success cursor-pointer transition transform hover:-translate-y-2 group text-left">
+                    <div class="w-14 h-14 bg-success text-white rounded-2xl flex items-center justify-center mb-6 shadow-lg shadow-green-500/30">
+                        <i class="fas fa-user-graduate text-2xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800">Soy Estudiante</h2>
+                    <p class="text-gray-500 mt-2 text-sm">Accede a tus calificaciones e IA.</p>
+                </div>
+            </div>
+
+            <div class="mt-20">
+                <button onclick="app.nav('auth-admin')" class="text-xs font-bold text-gray-400 hover:text-gray-800 tracking-widest">ACCESO ADMINISTRATIVO</button>
+            </div>
+        </section>
+
+        <section id="view-auth-center" class="view-section max-w-md mx-auto mt-10">
+            <button onclick="app.nav('landing')" class="text-gray-400 mb-6 text-sm hover:text-brand flex items-center gap-2"><i class="fas fa-arrow-left"></i> Volver</button>
+            <div class="glass-card p-8">
+                <div class="flex bg-slate-100 p-1.5 rounded-xl mb-8">
+                    <button onclick="app.tab('c','login')" id="btn-c-login" class="flex-1 py-2 rounded-lg font-bold bg-white shadow-sm text-brand text-sm">Entrar</button>
+                    <button onclick="app.tab('c','reg')" id="btn-c-reg" class="flex-1 py-2 rounded-lg font-medium text-gray-500 text-sm">Registrar</button>
+                </div>
+                
+                <form id="form-c-login" onsubmit="app.loginCenter(event)" class="space-y-5">
+                    <h3 class="font-bold text-2xl text-gray-800 text-center">Bienvenido Director</h3>
+                    <input name="email" type="email" placeholder="Correo Institucional" required class="input-modern">
+                    <input name="pass" type="password" placeholder="Contraseña" required class="input-modern">
+                    <button type="submit" class="btn btn-brand">Iniciar Sesión</button>
+                </form>
+
+                <form id="form-c-reg" onsubmit="app.regCenter(event)" class="space-y-5 hidden">
+                    <h3 class="font-bold text-2xl text-gray-800 text-center">Nuevo Colegio</h3>
+                    <input name="name" type="text" placeholder="Nombre del Colegio" required class="input-modern">
+                    <input name="email" type="email" placeholder="Correo Electrónico" required class="input-modern">
+                    <input name="pass" type="password" placeholder="Crear Contraseña" required class="input-modern">
+                    
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                        <p class="font-bold text-blue-800 text-xs uppercase mb-3">Materias:</p>
+                        <div id="subject-list" class="grid grid-cols-2 gap-3 text-xs"></div>
+                    </div>
+                    <button type="submit" class="btn btn-brand">Crear Cuenta</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-dash-center" class="view-section max-w-6xl mx-auto">
+            <div class="glass-card p-8 mb-8 flex flex-col lg:flex-row justify-between items-center gap-8">
+                <div class="flex items-center gap-5">
+                    <div class="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center text-brand text-4xl shadow-inner">
+                        <i class="fas fa-university"></i>
+                    </div>
+                    <div>
+                        <h2 id="dc-name" class="text-3xl font-bold text-gray-800">Colegio</h2>
+                        <div class="flex items-center gap-2 mt-2">
+                            <span class="px-3 py-1 rounded-full bg-green-100 text-green-700 text-xs font-bold">Plan Activo</span>
+                            <span class="text-gray-400 text-xs" id="dc-id-display">ID: ---</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-6 w-full lg:w-auto">
+                    <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex-1">
+                        <div class="flex justify-between items-end mb-2">
+                            <span class="text-xs font-bold text-gray-400 uppercase">Cupos Estudiantes</span>
+                            <span class="text-brand font-bold" id="dc-limit-text">0 / 500</span>
+                        </div>
+                        <div class="progress-bar mb-3"><div id="dc-limit-bar" class="progress-fill" style="width: 0%"></div></div>
+                        <button onclick="app.buySlots()" class="w-full py-2 bg-gradient-to-r from-yellow-400 to-orange-500 text-white rounded-lg text-xs font-bold shadow hover:shadow-lg transition transform hover:-translate-y-1">
+                            <i class="fas fa-crown mr-1"></i> AÑADIR 500 CUPOS ($5.000)
+                        </button>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <div class="text-center bg-white p-4 rounded-2xl border border-gray-100 w-32">
+                            <div class="text-[10px] uppercase font-bold text-gray-400">Cód. Alumnos</div>
+                            <div id="dc-code-pub" class="text-xl font-mono font-bold text-brand select-all mt-1">---</div>
+                        </div>
+                        <div class="text-center bg-white p-4 rounded-2xl border border-gray-100 w-32">
+                            <div class="text-[10px] uppercase font-bold text-gray-400">Cód. Privado</div>
+                            <div id="dc-code-priv" class="text-xl font-mono font-bold text-yellow-500 select-all mt-1">---</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card overflow-hidden min-h-[500px]">
+                <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-white/50">
+                    <h3 class="font-bold text-gray-800 text-lg">Gestión Académica</h3>
+                    <button onclick="app.loadCenter()" class="text-xs bg-white border px-4 py-2 rounded-full font-bold hover:bg-gray-50 flex items-center gap-2">
+                        <i class="fas fa-sync-alt"></i> REFRESCAR
+                    </button>
+                </div>
+                <div id="dc-list" class="p-6 space-y-4 bg-gray-50/30"></div>
+            </div>
+        </section>
+
+        <section id="view-auth-student" class="view-section max-w-md mx-auto mt-10">
+            <button onclick="app.nav('landing')" class="text-gray-400 mb-6 text-sm hover:text-brand flex items-center gap-2"><i class="fas fa-arrow-left"></i> Volver</button>
+            <div class="glass-card p-8">
+                <div class="flex bg-slate-100 p-1.5 rounded-xl mb-8">
+                    <button onclick="app.tab('s','login')" id="btn-s-login" class="flex-1 py-2 rounded-lg font-bold bg-white shadow-sm text-success text-sm">Entrar</button>
+                    <button onclick="app.tab('s','reg')" id="btn-s-reg" class="flex-1 py-2 rounded-lg font-medium text-gray-500 text-sm">Registrar</button>
+                </div>
+
+                <form id="form-s-login" onsubmit="app.loginStudent(event)" class="space-y-5">
+                    <h3 class="font-bold text-2xl text-center text-gray-800">Portal Estudiante</h3>
+                    <input name="user" type="text" placeholder="Usuario" required class="input-modern">
+                    <input name="pass" type="password" placeholder="Contraseña" required class="input-modern">
+                    <button type="submit" class="btn bg-green-600 hover:bg-green-700">Acceder</button>
+                </form>
+
+                <form id="form-s-reg" onsubmit="app.regStudent(event)" class="space-y-5 hidden">
+                    <h3 class="font-bold text-2xl text-center text-gray-800">Crear Cuenta</h3>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-200">
+                        <label class="block text-xs font-bold text-yellow-800 uppercase mb-2">Código del Colegio</label>
+                        <input name="code" type="text" placeholder="EJ: COL-1234" required class="w-full text-center p-3 text-xl font-mono font-bold border-2 border-yellow-300 rounded-lg uppercase bg-white outline-none focus:border-yellow-500">
+                        <p class="text-[10px] text-yellow-600 text-center mt-2">Pídelo a tu director</p>
+                    </div>
+
+                    <input name="fullname" type="text" placeholder="Nombre Completo" required class="input-modern">
+                    <input name="user" type="text" placeholder="Usuario" required class="input-modern">
+                    <input name="pass" type="password" placeholder="Contraseña" required class="input-modern">
+                    <button type="submit" class="btn btn-brand">Registrarme</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="view-dash-student" class="view-section max-w-6xl mx-auto">
+            
+            <div id="ds-lock-panel" class="bg-white border-l-4 border-red-500 p-6 rounded-r-xl shadow-sm mb-8 flex flex-wrap justify-between items-center gap-6">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center text-red-500 animate-pulse">
+                        <i class="fas fa-lock text-xl"></i>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-800 text-lg">Modo Limitado</p>
+                        <p class="text-sm text-gray-500">Ingresa el <b>Código Privado</b> para ver tus notas reales.</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <input id="ds-unlock-input" type="text" placeholder="CÓDIGO" class="p-3 border-2 border-gray-200 rounded-xl text-center font-mono font-bold uppercase text-sm w-40 outline-none focus:border-red-500">
+                    <button onclick="app.unlock()" class="bg-red-500 text-white px-6 rounded-xl font-bold text-sm hover:bg-red-600 shadow-lg shadow-red-500/30">VALIDAR</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 space-y-8">
+                    <div class="glass-card p-6 flex items-center gap-6 relative overflow-hidden">
+                        <div class="absolute right-0 top-0 h-full w-32 bg-gradient-to-l from-blue-50 to-transparent"></div>
+                        <div id="ds-avatar" class="w-20 h-20 bg-gradient-to-br from-brand to-cyan-400 text-white rounded-2xl flex items-center justify-center text-3xl font-bold shadow-lg z-10">?</div>
+                        <div class="z-10">
+                            <h2 id="ds-name" class="text-3xl font-bold text-gray-800">Estudiante</h2>
+                            <p id="ds-school" class="text-gray-500 flex items-center gap-2"><i class="fas fa-school text-xs"></i> Institución</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-8 relative min-h-[400px]">
+                        <div class="flex justify-between items-center border-b border-gray-100 pb-4 mb-6">
+                            <h3 class="font-bold text-xl text-gray-800">Boletín Académico</h3>
+                        </div>
+                        <div id="ds-grades" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                        <div id="ds-overlay" class="absolute inset-0 bg-white/70 backdrop-blur-md z-10 flex flex-col items-center justify-center rounded-2xl">
+                            <div class="bg-white p-6 rounded-2xl shadow-xl text-center">
+                                <i class="fas fa-shield-alt text-5xl text-gray-300 mb-3"></i>
+                                <h4 class="font-bold text-gray-600">Protegido</h4>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-1">
+                    <div class="glass-card h-[650px] flex flex-col overflow-hidden shadow-2xl border-0">
+                        <div class="p-5 bg-gradient-to-r from-brand to-brandDark text-white flex justify-between items-center shadow-md z-20">
+                            <span class="font-bold flex items-center gap-2"><i class="fas fa-robot text-lg"></i> EduBot AI</span>
+                        </div>
+                        <div id="ai-chat" class="flex-grow p-5 overflow-y-auto space-y-4 bg-slate-50">
+                            <div class="chat-msg chat-bot shadow-sm">🤖 Hola. Soy tu asistente IA. ¿En qué te ayudo?</div>
+                        </div>
+                        <div class="p-4 bg-white border-t border-gray-100 z-20 flex gap-2">
+                            <input id="ai-input" class="flex-grow bg-gray-100 border-none rounded-full px-5 py-3 text-sm focus:ring-2 focus:ring-brand outline-none" placeholder="Escribe aquí...">
+                            <button onclick="app.chat()" class="w-12 h-12 bg-brand text-white rounded-full hover:bg-brandDark flex items-center justify-center shadow-lg"><i class="fas fa-paper-plane"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-auth-admin" class="view-section flex justify-center mt-20">
+            <div class="glass-card p-10 text-center max-w-sm w-full bg-slate-900 text-white border-none shadow-2xl">
+                <i class="fas fa-fingerprint text-5xl text-red-500 mb-6 animate-pulse"></i>
+                <h2 class="text-2xl font-bold mb-8">Acceso Maestro</h2>
+                <input id="adm-key" type="password" placeholder="CLAVE" class="w-full p-4 rounded-xl bg-slate-800 mb-6 text-center text-white tracking-[5px] border border-slate-700 outline-none focus:border-red-500 text-lg">
+                <button onclick="app.loginAdmin()" class="w-full py-3 rounded-xl font-bold bg-red-600 hover:bg-red-700 transition shadow-lg shadow-red-600/30">ENTRAR</button>
+                <button onclick="app.nav('landing')" class="mt-8 text-gray-500 underline text-xs">Cancelar</button>
+            </div>
+        </section>
+
+        <section id="view-dash-admin" class="view-section max-w-6xl mx-auto">
+            <div class="flex justify-between items-center mb-8 border-b pb-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-slate-800">Panel Maestro</h2>
+                    <p class="text-sm text-gray-500">Vista Global del Sistema</p>
+                </div>
+                <button onclick="app.logout()" class="text-sm bg-white border px-4 py-2 rounded-lg hover:bg-gray-50 font-bold text-gray-600">Cerrar Sesión</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white p-6 rounded-2xl border-l-4 border-blue-500 shadow-sm">
+                    <h3 class="text-gray-400 text-xs uppercase font-bold tracking-widest">Colegios</h3>
+                    <p id="ad-total-c" class="text-4xl font-extrabold text-slate-800 mt-2">0</p>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border-l-4 border-green-500 shadow-sm">
+                    <h3 class="text-gray-400 text-xs uppercase font-bold tracking-widest">Estudiantes</h3>
+                    <p id="ad-total-s" class="text-4xl font-extrabold text-slate-800 mt-2">0</p>
+                </div>
+                <div class="bg-red-50 p-6 rounded-2xl border border-red-100 cursor-pointer hover:bg-red-100 transition group" onclick="app.resetDB()">
+                    <h3 class="text-red-400 text-xs uppercase font-bold tracking-widest group-hover:text-red-600">Reset Total</h3>
+                    <p class="text-lg font-bold text-red-700 mt-2 flex items-center gap-2"><i class="fas fa-trash-alt"></i> Borrar DB</p>
+                </div>
+            </div>
+
+            <div class="glass-card overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 font-bold uppercase text-xs">
+                            <tr>
+                                <th class="p-5">Nombre Colegio</th>
+                                <th class="p-5">Cód. Público</th>
+                                <th class="p-5">Cód. Privado</th>
+                                <th class="p-5">Cupo</th>
+                                <th class="p-5">Alumnos</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ad-table" class="divide-y divide-gray-100 bg-white"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="text/javascript">
+        function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'es', includedLanguages: 'es,en,fr,pt,it', layout: google.translate.TranslateElement.InlineLayout.SIMPLE, autoDisplay: false }, 'google_translate_element'); }
+    </script>
+    <script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+    <script>
+        // --- BASE DE DATOS DE PRODUCCIÓN ---
+        const DB_KEY = 'edupath_production_core'; 
+        const SUBJECTS = ['Matemáticas', 'Lengua', 'Inglés', 'Ciencias', 'Historia', 'Arte', 'Tecnología', 'Física', 'Química', 'Filosofía'];
+        
+        // IA DATA
+        const aiBrain = {
+            'hola': '¡Hola! Soy EduBot. ¿En qué materia necesitas ayuda hoy?',
+            'capital': 'Ejemplos: Francia -> París, España -> Madrid, Colombia -> Bogotá.',
+            'suma': 'La suma agrupa cantidades. 10 + 10 = 20.',
+            'resta': 'La resta halla la diferencia. 20 - 5 = 15.',
+            'multiplicacion': 'Sumar un número varias veces. 5 x 5 = 25.',
+            'fotosintesis': 'Plantas usan luz solar para alimento.',
+            'celula': 'La unidad fundamental de la vida.',
+            'colon': 'Cristóbal Colón llegó a América en 1492.',
+            'ingles': 'Hello = Hola, Thank you = Gracias.',
+            'internet': 'Red mundial de ordenadores.',
+            'ayuda': 'Pregúntame sobre cualquier asignatura escolar.'
+        };
+
+        const db = {
+            read: () => JSON.parse(localStorage.getItem(DB_KEY) || '{"centers":[],"students":[]}'),
+            write: (d) => localStorage.setItem(DB_KEY, JSON.stringify(d)),
+            reset: () => { 
+                if(confirm("¿ESTÁS SEGURO? Se borrará TODO y no se podrá recuperar.")) {
+                    localStorage.removeItem(DB_KEY); 
+                    localStorage.removeItem('ep_sess_prod'); 
+                    location.reload(); 
+                }
+            }
+        };
+
+        const app = {
+            user: null,
+            init: () => {
+                document.getElementById('subject-list').innerHTML = SUBJECTS.map(s => 
+                    `<label class="flex items-center gap-2 cursor-pointer p-2 rounded hover:bg-blue-50 border border-transparent hover:border-blue-100 transition"><input type="checkbox" value="${s}" class="accent-blue-600 w-4 h-4"> ${s}</label>`
+                ).join('');
+                
+                const sess = localStorage.getItem('ep_sess_prod');
+                if(sess) {
+                    const u = JSON.parse(sess);
+                    // No validamos contra DB al inicio para evitar cierres de sesión por lag, 
+                    // pero al hacer acciones si se valida.
+                    app.user = u; 
+                    app.renderNav(); 
+                    app.route();
+                }
+            },
+
+            // Navigation
+            nav: (view) => {
+                document.querySelectorAll('.view-section').forEach(e => e.classList.remove('active'));
+                document.getElementById(`view-${view}`).classList.add('active');
+                window.scrollTo(0,0);
+                
+                // Si entra a admin, forzar recarga de datos
+                if(view === 'dash-admin') app.loadAdmin();
+            },
+            route: () => {
+                if(!app.user) return app.nav('landing');
+                if(app.user.role==='center'){ app.loadCenter(); app.nav('dash-center'); }
+                if(app.user.role==='student'){ app.loadStudent(); app.nav('dash-student'); }
+                if(app.user.role==='admin'){ app.loadAdmin(); app.nav('dash-admin'); }
+            },
+            session: (u) => { app.user = u; localStorage.setItem('ep_sess_prod', JSON.stringify(u)); app.renderNav(); app.route(); },
+            logout: () => { app.user = null; localStorage.removeItem('ep_sess_prod'); document.getElementById('user-menu').classList.add('hidden'); app.nav('landing'); app.toast('Sesión finalizada'); },
+            renderNav: () => { document.getElementById('user-menu').classList.remove('hidden'); document.getElementById('nav-user-name').innerText = app.user.name; document.getElementById('nav-user-role').innerText = app.user.role; },
+            
+            // Utils
+            toast: (msg, type='info') => {
+                const box = document.getElementById('toast-box');
+                const el = document.createElement('div');
+                const c = type==='error'?'bg-red-500':(type==='success'?'bg-green-500':'bg-slate-800');
+                el.className = `${c} text-white px-6 py-4 rounded-xl shadow-2xl font-bold text-sm animate-bounce flex items-center gap-3 border border-white/10`;
+                el.innerHTML = type==='error' ? `<i class="fas fa-times-circle text-lg"></i> ${msg}` : `<i class="fas fa-check-circle text-lg"></i> ${msg}`;
+                box.appendChild(el); setTimeout(()=>el.remove(), 3500);
+            },
+            clean: (s) => s ? s.toString().trim().toUpperCase().replace(/\s+/g,'') : '',
+            
+            tab: (t, m) => {
+                const l=document.getElementById(`form-${t}-login`), r=document.getElementById(`form-${t}-reg`);
+                const bl=document.getElementById(`btn-${t}-login`), br=document.getElementById(`btn-${t}-reg`);
+                if(m==='login'){ l.classList.remove('hidden'); r.classList.add('hidden'); bl.classList.add('bg-white','shadow-sm', t==='c'?'text-brand':'text-green-600'); bl.classList.remove('text-gray-500'); br.classList.remove('bg-white','shadow-sm', t==='c'?'text-brand':'text-green-600'); br.classList.add('text-gray-500'); } 
+                else { l.classList.add('hidden'); r.classList.remove('hidden'); br.classList.add('bg-white','shadow-sm', t==='c'?'text-brand':'text-green-600'); br.classList.remove('text-gray-500'); bl.classList.remove('bg-white','shadow-sm', t==='c'?'text-brand':'text-green-600'); bl.classList.add('text-gray-500'); }
+            },
+
+            // --- CENTER (LOGIC) ---
+            regCenter: (e) => {
+                e.preventDefault(); const f = new FormData(e.target);
+                const subs = []; document.querySelectorAll('#subject-list input:checked').forEach(i=>subs.push(i.value));
+                if(subs.length===0) return app.toast('Elige materias', 'error');
+
+                const c = {
+                    id: Date.now().toString(), name: f.get('name'), email: f.get('email'), pass: f.get('pass'),
+                    pubCode: 'COL-' + Math.floor(1000 + Math.random() * 9000), 
+                    privCode: 'SEC-' + Math.floor(1000 + Math.random() * 9000), 
+                    subjects: subs,
+                    limit: 500 // 500 CUPOS INICIALES
+                };
+                const d = db.read(); d.centers.push(c); db.write(d);
+                app.session({id:c.id, name:c.name, role:'center'}); app.toast('¡Bienvenido Director!', 'success');
+            },
+            loginCenter: (e) => {
+                e.preventDefault(); const f = new FormData(e.target);
+                const c = db.read().centers.find(x => x.email===f.get('email') && x.pass===f.get('pass'));
+                if(c) { app.session({id:c.id, name:c.name, role:'center'}); app.toast('Sesión Iniciada', 'success'); } else app.toast('Datos incorrectos', 'error');
+            },
+            loadCenter: () => {
+                const d = db.read();
+                const c = d.centers.find(x=>x.id===app.user.id);
+                // Info
+                document.getElementById('dc-name').innerText = c.name; 
+                document.getElementById('dc-id-display').innerText = `ID: ${c.id.substring(0,6)}`;
+                document.getElementById('dc-code-pub').innerText = c.pubCode; 
+                document.getElementById('dc-code-priv').innerText = c.privCode;
+                
+                // Limits Logic
+                const stus = d.students.filter(s => s.schoolCode === c.pubCode);
+                const count = stus.length;
+                const limit = c.limit || 500;
+                const pct = Math.min((count / limit) * 100, 100);
+
+                document.getElementById('dc-limit-text').innerText = `${count} / ${limit}`;
+                document.getElementById('dc-limit-bar').style.width = `${pct}%`;
+                document.getElementById('dc-limit-bar').className = pct > 90 ? 'progress-fill bg-red-500' : 'progress-fill bg-green-500';
+
+                // List
+                const list = document.getElementById('dc-list');
+                if(count===0) list.innerHTML = `<div class="text-center text-gray-400 py-10 flex flex-col items-center"><i class="fas fa-users-slash text-4xl mb-2 text-gray-200"></i><p>Sin estudiantes registrados</p></div>`;
+                else list.innerHTML = stus.map(s => `
+                    <div class="border p-4 rounded-xl bg-white flex flex-col gap-3 shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between font-bold border-b pb-2 items-center">
+                            <div><i class="fas fa-user-circle text-blue-500"></i> ${s.name}</div>
+                            <span class="text-gray-400 text-xs bg-gray-100 px-2 py-1 rounded">@${s.user}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            ${c.subjects.map(sub => `
+                                <div class="text-center">
+                                    <div class="text-[10px] text-gray-500 font-bold uppercase mb-1">${sub.substring(0,3)}</div>
+                                    <input type="number" step="0.1" min="0" max="10" 
+                                        class="w-14 text-center p-1 border rounded-lg bg-gray-50 font-bold text-gray-700 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" 
+                                        value="${s.grades[sub]||0}" 
+                                        onchange="app.saveGrade('${s.id}','${sub}',this.value)">
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>`).join('');
+            },
+            saveGrade: (sid, sub, val) => { const d = db.read(); const s = d.students.find(x=>x.id===sid); if(s){ s.grades[sub]=parseFloat(val); db.write(d); app.toast('Nota guardada ✅'); } },
+            
+            buySlots: () => {
+                const d = db.read();
+                const c = d.centers.find(x=>x.id===app.user.id);
+                if(confirm(`¿Desea adquirir 500 cupos adicionales por $5.000 COP?\n\nSe redirigirá al pago.`)) {
+                    // Simulación de pago exitoso
+                    c.limit = (c.limit || 500) + 500;
+                    db.write(d);
+                    app.toast('¡Pago Exitoso! Cupos añadidos.', 'success');
+                    app.loadCenter();
+                }
+            },
+
+            // --- STUDENT (LOGIC) ---
+            regStudent: (e) => {
+                e.preventDefault(); const f = new FormData(e.target);
+                const code = app.clean(f.get('code')); 
+                const d = db.read();
+                
+                // 1. Buscar colegio
+                const school = d.centers.find(c => app.clean(c.pubCode) === code);
+                if(!school) return app.toast('El código del colegio NO existe.', 'error');
+
+                // 2. Verificar cupos (MONETIZACION)
+                const currentStudents = d.students.filter(s => s.schoolCode === school.pubCode).length;
+                const limit = school.limit || 500;
+
+                if (currentStudents >= limit) {
+                    return app.toast('¡CUPO LLENO! El colegio debe ampliar su plan.', 'error');
+                }
+
+                // 3. Crear Estudiante
+                const s = {
+                    id: Date.now().toString(), name: f.get('fullname'), user: f.get('user'), pass: f.get('pass'),
+                    schoolCode: school.pubCode, schoolName: school.name, grades: {}, unlocked: false
+                };
+                school.subjects.forEach(sub => s.grades[sub]=0);
+                d.students.push(s); db.write(d);
+                
+                app.session({id:s.id, name:s.name, role:'student'}); app.toast('¡Cuenta Creada!', 'success');
+            },
+            loginStudent: (e) => {
+                e.preventDefault(); const f = new FormData(e.target);
+                const s = db.read().students.find(x => x.user===f.get('user') && x.pass===f.get('pass'));
+                if(s) { app.session({id:s.id, name:s.name, role:'student'}); app.toast('Bienvenido '+s.name, 'success'); } else app.toast('Credenciales incorrectas', 'error');
+            },
+            loadStudent: () => {
+                const s = db.read().students.find(x=>x.id===app.user.id);
+                document.getElementById('ds-name').innerText = s.name; document.getElementById('ds-school').innerText = s.schoolName; document.getElementById('ds-avatar').innerText = s.name.substring(0,1);
+                const locked = !s.unlocked;
+                document.getElementById('ds-overlay').classList.toggle('hidden', !locked); document.getElementById('ds-lock-panel').classList.toggle('hidden', !locked); document.getElementById('ds-grades').classList.toggle('blur-sm', locked);
+                let html = '';
+                for(const [sub, val] of Object.entries(s.grades)){ const color = val>=9?'text-green-600':(val>=6?'text-blue-600':'text-red-600'); const icon = val>=9?'😄':(val>=6?'🙂':'😟'); html += `<div class="flex justify-between items-center p-4 border rounded-xl bg-white shadow-sm hover:shadow-md transition"><span class="font-bold text-gray-700 text-sm">${sub}</span><div class="flex gap-2 text-xl"><span>${icon}</span><span class="${color} font-extrabold">${val}</span></div></div>`; }
+                document.getElementById('ds-grades').innerHTML = html;
+            },
+            unlock: () => {
+                const inp = app.clean(document.getElementById('ds-unlock-input').value); const d = db.read(); const s = d.students.find(x=>x.id===app.user.id); const school = d.centers.find(c=>c.pubCode===s.schoolCode);
+                if(school && app.clean(school.privCode)===inp){ s.unlocked = true; db.write(d); app.toast('¡Notas Desbloqueadas!', 'success'); app.loadStudent(); } else app.toast('Código Incorrecto', 'error');
+            },
+
+            // --- IA ---
+            chat: () => {
+                const inp = document.getElementById('ai-input'); const box = document.getElementById('ai-chat'); const txt = inp.value.trim().toLowerCase(); if(!txt) return;
+                box.innerHTML += `<div class="chat-msg chat-user shadow-md animate-fade-in">${inp.value}</div>`; inp.value = ''; box.scrollTop = box.scrollHeight;
+                setTimeout(() => {
+                    let ans = ''; for (const [k, v] of Object.entries(aiBrain)) { if (txt.includes(k)) { ans = v; break; } }
+                    if (!ans) { const q = encodeURIComponent(txt); ans = `No tengo esa respuesta. <a href="https://www.google.com/search?q=${q}" target="_blank" class="text-blue-600 underline font-bold">👉 Buscar en Google</a>`; }
+                    box.innerHTML += `<div class="chat-msg chat-bot shadow-md animate-fade-in">🤖 ${ans}</div>`; box.scrollTop = box.scrollHeight;
+                }, 600);
+            },
+
+            // --- ADMIN (FIXED REFRESH) ---
+            loginAdmin: () => { if(document.getElementById('adm-key').value==='1081282777') app.session({name:'Super Admin', role:'admin'}); else app.toast('Clave incorrecta', 'error'); },
+            loadAdmin: () => { 
+                const d = db.read(); // LEER DB SIEMPRE AL CARGAR
+                document.getElementById('ad-total-c').innerText = d.centers.length; 
+                document.getElementById('ad-total-s').innerText = d.students.length; 
+                document.getElementById('ad-table').innerHTML = d.centers.map(c => {
+                    const count = d.students.filter(s=>s.schoolCode===c.pubCode).length;
+                    const limit = c.limit || 500;
+                    return `<tr class="border-b hover:bg-gray-50">
+                        <td class="p-5 font-bold text-gray-700">${c.name}</td>
+                        <td class="p-5 font-mono text-blue-600 font-bold bg-blue-50 rounded text-center">${c.pubCode}</td>
+                        <td class="p-5 font-mono text-yellow-600 font-bold bg-yellow-50 rounded text-center">${c.privCode}</td>
+                        <td class="p-5 text-center text-xs font-bold text-gray-500">${limit} Cupos</td>
+                        <td class="p-5 font-bold text-center text-lg">${count}</td>
+                    </tr>`;
+                }).join(''); 
+            },
+        };
+
+        document.addEventListener('DOMContentLoaded', app.init);
+    </script>
+</body>
+</html>
